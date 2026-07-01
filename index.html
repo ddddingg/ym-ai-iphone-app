@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#10141f" />
+  <title>颜策 AI · iPhone 医美咨询 App v2.1</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="phone-shell">
+    <div class="app" id="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YC AI · v2.1</p>
+          <h1 id="screenTitle">今日工作台</h1>
+        </div>
+        <button class="status-pill" id="mpStatus" data-open="profile">算法检测中</button>
+      </header>
+
+      <main class="viewport">
+        <section class="screen active" id="home" data-title="今日工作台">
+          <div class="hero-card glass">
+            <div>
+              <p class="muted">iPhone 真实工作流原型</p>
+              <h2>拍照识别<br>模拟方案<br>报价成交</h2>
+              <p class="fine">真实 MediaPipe 接口路径 + 离线演示兜底点位。</p>
+            </div>
+            <div class="ai-orb" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+          <div class="today-strip">
+            <div><b id="todayCount">3</b><span>今日咨询</span></div>
+            <div><b id="readyCount">1</b><span>已出方案</span></div>
+            <div><b>¥38k</b><span>预计成交</span></div>
+          </div>
+          <div class="quick-grid">
+            <button class="quick-card primary" data-open="capture"><b>开始拍照识别</b><span>相机 / 相册 / FaceMesh</span><i>↗</i></button>
+            <button class="quick-card" data-open="simulate"><b>进入效果模拟</b><span>前后滑杆 · 强度控制</span><i>↗</i></button>
+          </div>
+          <div class="section-head"><h3>当前患者</h3><button id="addPatient">新建</button></div>
+          <div class="patient-list compact-list" id="patientList"></div>
+          <div class="workflow-card">
+            <div class="step on" id="wf1"><strong>1</strong><span>采集</span></div>
+            <div class="step" id="wf2"><strong>2</strong><span>识别</span></div>
+            <div class="step" id="wf3"><strong>3</strong><span>模拟</span></div>
+            <div class="step" id="wf4"><strong>4</strong><span>报告</span></div>
+          </div>
+        </section>
+
+        <section class="screen" id="capture" data-title="拍照识别">
+          <div class="camera-card">
+            <div class="camera-stage" id="cameraStage">
+              <video id="cameraVideo" playsinline muted></video>
+              <img id="uploadedImage" alt="患者照片预览" />
+              <div class="placeholder-face" id="placeholderFace"><div class="face-shape"><span class="eye l"></span><span class="eye r"></span><span class="mouth"></span></div></div>
+              <canvas id="meshCanvas"></canvas>
+              <div class="face-guide"></div>
+              <div class="align-tip" id="alignTip">上传照片或打开相机后自动定位</div>
+              <div class="scan-line"></div>
+            </div>
+            <div class="capture-actions">
+              <button class="primary-action" id="cameraBtn">打开相机</button>
+              <label class="ghost-action file-label"><input id="photoInput" type="file" accept="image/*" capture="user" />上传照片</label>
+              <button class="ghost-action" id="analyzeBtn">重新识别</button>
+            </div>
+          </div>
+          <div class="quality-card">
+            <div><b>FaceMesh 点位质量</b><span id="meshQuality">待识别 · 建议正脸自然表情</span></div>
+            <div class="quality-ring" id="qualityRing"><span id="qualityNumber">--</span></div>
+          </div>
+          <div class="metric-grid">
+            <article><b id="mSym">--</b><span>左右对称</span></article>
+            <article><b id="mJaw">--</b><span>下颌清晰</span></article>
+            <article><b id="mTired">--</b><span>疲态指数</span></article>
+          </div>
+          <div class="tip-list">
+            <p><b>拍摄建议</b>：正脸、自然表情、光线均匀，避免滤镜/过度美颜。</p>
+            <p><b>隐私提示</b>：当前 Demo 默认只在本机浏览器缓存，不上传服务器。</p>
+          </div>
+        </section>
+
+        <section class="screen" id="analysis" data-title="AI 面部观察">
+          <div class="analysis-hero">
+            <div class="mini-face"><canvas id="miniCanvas"></canvas></div>
+            <div><p class="muted">系统生成观察摘要</p><h2 id="analysisTitle">自然抗衰优先</h2><span id="analysisSub">建议先沟通轮廓紧致与轻量填充。</span></div>
+          </div>
+          <div class="radar-card">
+            <div class="radar"><i></i><i></i><i></i><b>AI</b></div>
+            <div class="radar-copy">
+              <h3>成交沟通重点</h3>
+              <p>患者更适合“自然变精神”的表达，不建议用“改变五官”作为主卖点。</p>
+            </div>
+          </div>
+          <div class="observation-list" id="observationList"></div>
+          <button class="primary-action wide" data-open="simulate">进入项目模拟</button>
+        </section>
+
+        <section class="screen" id="simulate" data-title="效果模拟">
+          <div class="compare-card">
+            <div class="compare-stage" id="compareStage">
+              <img class="before-img" id="beforeImg" alt="Before" />
+              <div class="after-layer" id="afterLayer"><img id="afterImg" alt="After" /><div class="lift-lines"><i></i><i></i><i></i></div><div class="skin-glow"></div></div>
+              <div class="empty-compare" id="emptyCompare"><div class="compare-face"></div></div>
+              <input type="range" min="0" max="100" value="54" id="compareSlider" aria-label="前后对比" />
+              <div class="split-line" id="splitLine"><span>↔</span></div>
+              <span class="badge-before">Before</span><span class="badge-after">After</span>
+            </div>
+          </div>
+          <div class="project-card">
+            <div class="section-head compact"><h3>模拟项目</h3><em id="selectedProject">超声炮 · 轮廓紧致</em></div>
+            <div class="project-scroll" id="projectScroll">
+              <button class="chip active" data-project="超声炮 · 轮廓紧致" data-price="¥ 8,800 - 12,800">超声炮</button>
+              <button class="chip" data-project="热玛吉 · 中下面部抗衰" data-price="¥ 12,800 - 18,800">热玛吉</button>
+              <button class="chip" data-project="玻尿酸 · 泪沟/法令纹" data-price="¥ 4,800 - 9,600">玻尿酸</button>
+              <button class="chip" data-project="肉毒 · 咬肌/动态纹" data-price="¥ 1,800 - 4,800">肉毒</button>
+              <button class="chip" data-project="光电嫩肤 · 肤质提亮" data-price="¥ 2,800 - 6,800">光电</button>
+            </div>
+            <label class="slider-row">模拟强度 <b id="intensityText">65%</b><input type="range" id="intensity" min="20" max="90" value="65" /></label>
+          </div>
+          <div class="plan-preview">
+            <div><b id="planProject">超声炮 · 轮廓紧致</b><span id="planPrice">¥ 8,800 - 12,800</span></div>
+            <button class="primary-action mini" data-open="report">生成方案</button>
+          </div>
+        </section>
+
+        <section class="screen" id="report" data-title="方案报告">
+          <div class="report-top glass">
+            <div><p class="muted" id="reportPatient">王女士 · 38岁</p><h2>自然抗衰组合方案</h2></div>
+            <button id="copyReport">复制</button>
+          </div>
+          <div class="plan-stack">
+            <article class="plan-card main-plan">
+              <b>首推方案</b><h3 id="reportMainProject">超声炮 + 少量玻尿酸</h3><p id="reportMainCopy">先解决松弛和轮廓，再对泪沟/法令纹做轻量补充，效果更自然。</p><strong id="reportPrice">¥ 12,800 - 18,600</strong>
+            </article>
+            <article class="plan-card">
+              <b>保守方案</b><h3>光电嫩肤 + 观察复诊</h3><p>适合预算谨慎或第一次尝试医美的患者，降低首次决策压力。</p><strong>¥ 3,800 - 6,800</strong>
+            </article>
+          </div>
+          <div class="script-card">
+            <h3>咨询师沟通话术</h3>
+            <textarea id="scriptText">您现在不是需要大幅改变五官，而是让疲态和松弛感减轻。我们先做轮廓紧致，再用少量填充修饰凹陷，这样会更自然，也更符合您的诉求。</textarea>
+          </div>
+          <div class="bottom-actions"><button class="ghost-action" id="saveDraft">保存草稿</button><button class="primary-action plain" id="exportReport">导出报告</button></div>
+        </section>
+
+        <section class="screen" id="cases" data-title="案例库">
+          <div class="case-filter"><button class="active">抗衰</button><button>轮廓</button><button>眼周</button><button>肤质</button></div>
+          <div class="case-grid">
+            <article class="case-card"><div class="case-visual one"></div><b>38岁 · 自然抗衰</b><span>超声炮 + 轻填充</span></article>
+            <article class="case-card"><div class="case-visual two"></div><b>42岁 · 下颌线</b><span>热玛吉 + 复诊管理</span></article>
+            <article class="case-card"><div class="case-visual three"></div><b>35岁 · 疲态改善</b><span>泪沟 + 光电</span></article>
+            <article class="case-card"><div class="case-visual four"></div><b>45岁 · 眼周疲态</b><span>眼周组合 + 肤质</span></article>
+          </div>
+        </section>
+
+        <section class="screen" id="profile" data-title="系统设置">
+          <div class="profile-card glass"><div class="big-avatar">YC</div><div><h2>颜策 AI 咨询端</h2><p>iPhone PWA Demo v2.1</p></div></div>
+          <div class="settings-list">
+            <button><span>MediaPipe FaceMesh</span><em id="settingMP">检测中</em></button>
+            <button><span>患者本地缓存</span><em id="settingStorage">已开启</em></button>
+            <button><span>报告导出</span><em>HTML / 打印 PDF</em></button>
+            <button><span>云端同步</span><em>待后端接口</em></button>
+          </div>
+          <div class="tech-card">
+            <h3>开发说明</h3>
+            <p>当前版本已经把真实 FaceMesh 初始化、照片识别、相机识别、点位绘制、报告导出流程写入代码；网络或权限不可用时自动切换演示模式。</p>
+          </div>
+        </section>
+      </main>
+
+      <nav class="tabbar" aria-label="底部导航">
+        <button class="tab active" data-open="home"><span>⌂</span><b>首页</b></button>
+        <button class="tab" data-open="capture"><span>◉</span><b>拍照</b></button>
+        <button class="tab center" data-open="simulate"><span>✦</span><b>模拟</b></button>
+        <button class="tab" data-open="report"><span>▤</span><b>方案</b></button>
+        <button class="tab" data-open="cases"><span>▥</span><b>案例</b></button>
+      </nav>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
